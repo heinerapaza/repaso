@@ -1,0 +1,1069 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>Quiz Bíblico · El Libro de Job</title>
+
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap");
+
+      :root {
+        --night-deep: #0b0f2b;
+        --night-mid: #171a3d;
+        --sand: #e7c98a;
+        --sand-bright: #f3dba8;
+        --parchment: #f8f2e2;
+        --parchment-dim: #ece2c9;
+        --ink: #2a2440;
+        --ink-soft: #5b5470;
+        --teal: #2f8f8a;
+        --ember: #c2542f;
+        --good: #3f9d6f;
+        --bad: #c8493a;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        min-height: 100vh;
+        font-family: "Inter", sans-serif;
+        color: var(--ink);
+        background: radial-gradient(
+          ellipse 120% 80% at 50% -10%,
+          #23205a 0%,
+          var(--night-mid) 45%,
+          var(--night-deep) 100%
+        );
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 32px 16px;
+        position: relative;
+        overflow-x: hidden;
+      }
+
+      /* --- Starfield --- */
+      .stars,
+      .stars2 {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background-repeat: repeat;
+        z-index: 0;
+      }
+      .stars {
+        background-image:
+          radial-gradient(1.5px 1.5px at 20px 30px, #fff, transparent),
+          radial-gradient(1px 1px at 90px 80px, #fff, transparent),
+          radial-gradient(1.2px 1.2px at 150px 40px, #fff, transparent),
+          radial-gradient(1px 1px at 210px 120px, #fff, transparent),
+          radial-gradient(1.5px 1.5px at 260px 20px, #fff, transparent),
+          radial-gradient(1px 1px at 40px 160px, #fff, transparent);
+        background-size: 280px 200px;
+        opacity: 0.55;
+        animation: drift 90s linear infinite;
+      }
+      .stars2 {
+        background-image:
+          radial-gradient(1px 1px at 60px 60px, var(--sand), transparent),
+          radial-gradient(1.3px 1.3px at 180px 100px, var(--sand), transparent),
+          radial-gradient(1px 1px at 240px 160px, #fff, transparent);
+        background-size: 320px 260px;
+        opacity: 0.35;
+        animation: drift 140s linear infinite reverse;
+      }
+      @keyframes drift {
+        from {
+          transform: translateY(0);
+        }
+        to {
+          transform: translateY(-1000px);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .stars,
+        .stars2 {
+          animation: none;
+        }
+      }
+
+      /* --- Whirlwind signature motif --- */
+      .whirlwind {
+        position: absolute;
+        top: -140px;
+        right: -140px;
+        width: 420px;
+        height: 420px;
+        z-index: 0;
+        opacity: 0.5;
+        animation: spin 60s linear infinite;
+        pointer-events: none;
+      }
+      @keyframes spin {
+        from {
+          transform: rotate(0deg);
+        }
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .whirlwind {
+          animation: none;
+        }
+      }
+
+      .wrap {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        max-width: 720px;
+      }
+
+      .eyebrow {
+        text-align: center;
+        color: var(--sand-bright);
+        font-size: 13px;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+        font-weight: 600;
+      }
+
+      h1 {
+        text-align: center;
+        color: var(--parchment);
+        font-family: "Cormorant Garamond", serif;
+        font-weight: 700;
+        font-size: 42px;
+        margin: 0 0 6px;
+        letter-spacing: 0.01em;
+      }
+
+      .subtitle {
+        text-align: center;
+        color: #b9b6d6;
+        font-size: 14.5px;
+        margin-bottom: 26px;
+        font-style: italic;
+        font-family: "Cormorant Garamond", serif;
+      }
+
+      .card {
+        background: var(--parchment);
+        border-radius: 18px;
+        padding: 34px 34px 28px;
+        box-shadow:
+          0 30px 60px -20px rgba(0, 0, 0, 0.55),
+          0 0 0 1px rgba(231, 201, 138, 0.15);
+        position: relative;
+      }
+
+      /* progress: verses/steps like tally on a scroll */
+      .progress-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 22px;
+      }
+
+      .progreso-label {
+        font-size: 12.5px;
+        color: var(--ink-soft);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        font-weight: 600;
+      }
+
+      .puntaje-pill {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        background: var(--night-deep);
+        color: var(--sand-bright);
+        padding: 7px 16px;
+        border-radius: 999px;
+        font-weight: 600;
+        font-size: 14px;
+        font-family: "Cormorant Garamond", serif;
+      }
+
+      .dots {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 24px;
+      }
+      .dot {
+        flex: 1;
+        height: 5px;
+        border-radius: 3px;
+        background: var(--parchment-dim);
+        overflow: hidden;
+      }
+      .dot::after {
+        content: "";
+        display: block;
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, var(--teal), var(--sand));
+        transition: width 0.5s ease;
+      }
+      .dot.done::after {
+        width: 100%;
+      }
+      .dot.current::after {
+        width: 100%;
+        background: linear-gradient(90deg, var(--ember), var(--sand));
+      }
+
+      .question {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 25px;
+        font-weight: 600;
+        line-height: 1.35;
+        color: var(--ink);
+        margin: 0 0 20px;
+      }
+
+      button {
+        font-family: inherit;
+        border: 0;
+        cursor: pointer;
+      }
+
+      .option {
+        width: 100%;
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        text-align: left;
+        background: #fff;
+        border: 1.5px solid #e6dcc2;
+        border-radius: 12px;
+        padding: 14px 16px;
+        margin: 8px 0;
+        font-size: 15.5px;
+        color: var(--ink);
+        transition: 0.18s ease;
+      }
+
+      .option .letra {
+        flex-shrink: 0;
+        width: 26px;
+        height: 26px;
+        border-radius: 8px;
+        background: var(--parchment-dim);
+        color: var(--ink-soft);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 13px;
+        transition: 0.18s ease;
+      }
+
+      .option:not(:disabled):hover {
+        border-color: var(--teal);
+        background: #f2fbfa;
+        transform: translateX(3px);
+      }
+      .option:not(:disabled):hover .letra {
+        background: var(--teal);
+        color: #fff;
+      }
+
+      .option:disabled {
+        cursor: default;
+      }
+
+      .option.correct {
+        background: #eafaf1;
+        border-color: var(--good);
+      }
+      .option.correct .letra {
+        background: var(--good);
+        color: #fff;
+      }
+
+      .option.incorrect {
+        background: #fdeeec;
+        border-color: var(--bad);
+        animation: shake 0.4s ease;
+      }
+      .option.incorrect .letra {
+        background: var(--bad);
+        color: #fff;
+      }
+
+      .option.reveal {
+        border-color: var(--good);
+        box-shadow: 0 0 0 1px var(--good) inset;
+      }
+
+      @keyframes shake {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        25% {
+          transform: translateX(-6px);
+        }
+        75% {
+          transform: translateX(6px);
+        }
+      }
+
+      .pista-btn {
+        background: transparent;
+        color: var(--teal);
+        font-size: 13.5px;
+        font-weight: 600;
+        padding: 6px 0;
+        margin-bottom: 4px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .pista-btn:hover {
+        text-decoration: underline;
+      }
+
+      .pista {
+        background: #fff6e1;
+        border-left: 3px solid var(--sand);
+        padding: 12px 15px;
+        border-radius: 8px;
+        font-size: 14px;
+        color: var(--ink-soft);
+        margin: 4px 0 14px;
+        animation: fadeIn 0.3s ease;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(-4px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .mensaje {
+        padding: 14px 16px;
+        margin-top: 18px;
+        border-radius: 12px;
+        text-align: left;
+        font-size: 16px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        animation: fadeIn 0.35s ease;
+      }
+
+      .exito {
+        background: #eafaf1;
+        color: var(--good);
+      }
+      .error {
+        background: #fdeeec;
+        color: var(--bad);
+      }
+
+      .versiculo {
+        background: var(--night-deep);
+        color: var(--parchment);
+        padding: 18px 20px;
+        border-radius: 12px;
+        margin-top: 12px;
+        line-height: 1.6;
+        animation: fadeIn 0.4s ease 0.05s backwards;
+        position: relative;
+        overflow: hidden;
+      }
+      .versiculo::before {
+        content: "“";
+        position: absolute;
+        top: -18px;
+        left: 8px;
+        font-size: 90px;
+        font-family: "Cormorant Garamond", serif;
+        color: rgba(231, 201, 138, 0.18);
+      }
+      .versiculo b {
+        color: var(--sand-bright);
+        font-size: 13px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        font-family: "Inter", sans-serif;
+      }
+      .versiculo p {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 18px;
+        margin: 8px 0 0;
+        position: relative;
+        z-index: 1;
+      }
+
+      #siguiente {
+        width: 100%;
+        margin-top: 22px;
+        background: linear-gradient(
+          120deg,
+          var(--night-mid),
+          var(--night-deep)
+        );
+        color: var(--sand-bright);
+        font-size: 15.5px;
+        font-weight: 700;
+        padding: 15px;
+        border-radius: 12px;
+        letter-spacing: 0.02em;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: 0.2s ease;
+      }
+      #siguiente:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 22px -8px rgba(11, 15, 43, 0.7);
+      }
+      #siguiente.show {
+        display: flex;
+      }
+
+      /* final screen */
+      .final {
+        text-align: center;
+        padding: 10px 0 6px;
+      }
+      .final .emoji {
+        font-size: 52px;
+        display: block;
+        margin-bottom: 6px;
+      }
+      .final h2 {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 30px;
+        margin: 6px 0 2px;
+        color: var(--ink);
+      }
+      .final .score-big {
+        font-size: 46px;
+        font-weight: 700;
+        font-family: "Cormorant Garamond", serif;
+        color: var(--teal);
+        margin: 10px 0 4px;
+      }
+      .final p.veredicto {
+        color: var(--ink-soft);
+        font-size: 15px;
+        margin-bottom: 20px;
+      }
+      .reiniciar {
+        background: linear-gradient(
+          120deg,
+          var(--night-mid),
+          var(--night-deep)
+        );
+        color: var(--sand-bright);
+        padding: 14px 26px;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 15px;
+      }
+      .reiniciar:hover {
+        transform: translateY(-2px);
+      }
+
+      @media (max-width: 560px) {
+        .card {
+          padding: 26px 20px 22px;
+        }
+        h1 {
+          font-size: 32px;
+        }
+        .question {
+          font-size: 21px;
+        }
+      }
+
+      /* --- Intro / resumen --- */
+      .intro-kicker {
+        font-size: 12.5px;
+        color: var(--ink-soft);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        font-weight: 600;
+        margin-bottom: 4px;
+      }
+
+      .intro-title {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 26px;
+        font-weight: 700;
+        color: var(--ink);
+        margin: 0 0 16px;
+      }
+
+      .capitulos {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+        margin-bottom: 8px;
+      }
+
+      .capitulo {
+        display: flex;
+        gap: 14px;
+        padding: 13px 0;
+        border-bottom: 1px solid #ecdfc0;
+      }
+      .capitulo:last-child {
+        border-bottom: none;
+      }
+
+      .capitulo .num {
+        flex-shrink: 0;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: var(--night-deep);
+        color: var(--sand-bright);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "Cormorant Garamond", serif;
+        font-weight: 700;
+        font-size: 15px;
+      }
+
+      .capitulo .texto b {
+        display: block;
+        font-size: 14.5px;
+        color: var(--ink);
+        margin-bottom: 2px;
+      }
+      .capitulo .texto span {
+        font-size: 14px;
+        color: var(--ink-soft);
+        line-height: 1.5;
+      }
+
+      #empezar {
+        width: 100%;
+        margin-top: 22px;
+        background: linear-gradient(
+          120deg,
+          var(--night-mid),
+          var(--night-deep)
+        );
+        color: var(--sand-bright);
+        font-size: 15.5px;
+        font-weight: 700;
+        padding: 16px;
+        border-radius: 12px;
+        letter-spacing: 0.02em;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: 0.2s ease;
+      }
+      #empezar:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 22px -8px rgba(11, 15, 43, 0.7);
+      }
+
+      #quiz-area {
+        display: none;
+      }
+      #quiz-area.show {
+        display: block;
+        animation: fadeIn 0.35s ease;
+      }
+
+      .imagen-intro img {
+        width: 100%;
+        height: 280px;
+        object-fit: cover;
+        border-radius: 25px;
+        margin: 20px 0;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
+      }
+
+      .resumen-general {
+        background: linear-gradient(135deg, #eef2ff, #fef3c7);
+        padding: 25px;
+        border-radius: 20px;
+        font-size: 18px;
+        line-height: 1.8;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+      }
+
+      .resumen-general p {
+        margin-bottom: 15px;
+      }
+
+      .pista-btn {
+        width: 100%;
+        padding: 15px 20px;
+        margin: 15px 0;
+        border: none;
+        border-radius: 18px;
+
+        background: linear-gradient(135deg, #f59e0b, #f97316);
+        color: white;
+
+        font-size: 18px;
+        font-weight: bold;
+
+        cursor: pointer;
+        transition: all 0.3s ease;
+
+        box-shadow: 0 8px 20px rgba(245, 158, 11, 0.35);
+
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .pista-btn:hover {
+        transform: translateY(-4px) scale(1.03);
+
+        background: linear-gradient(135deg, #f97316, #ea580c);
+
+        box-shadow: 0 12px 25px rgba(249, 115, 22, 0.45);
+      }
+
+      .pista-btn:active {
+        transform: scale(0.96);
+      }
+
+      /* Caja donde aparece la pista */
+      #pista {
+        animation: aparecer 0.5s ease;
+      }
+
+      .pista {
+        background: linear-gradient(135deg, #fef3c7, #fde68a);
+
+        border-left: 6px solid #f59e0b;
+
+        padding: 18px;
+
+        border-radius: 18px;
+
+        margin: 15px 0;
+
+        color: #78350f;
+
+        font-size: 17px;
+
+        line-height: 1.6;
+
+        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.12);
+      }
+
+      /* Animación */
+      @keyframes aparecer {
+        from {
+          opacity: 0;
+          transform: translateY(-15px);
+        }
+
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="stars"></div>
+    <div class="stars2"></div>
+
+    <div class="wrap">
+      <div class="eyebrow">Sabiduría antigua · Fe puesta a prueba</div>
+      <h1>El Libro de Job</h1>
+      <p class="subtitle">
+        Ocho preguntas desde la tormenta hasta la esperanza
+      </p>
+
+      <div class="card">
+        <svg
+          class="whirlwind"
+          viewBox="0 0 200 200"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M100 20 C150 20 170 60 150 90 C130 118 80 110 85 80 C88 62 112 58 118 74"
+            stroke="#e7c98a"
+            stroke-width="2.5"
+            fill="none"
+            stroke-linecap="round"
+            opacity="0.7"
+          />
+          <path
+            d="M100 8 C165 8 190 55 165 95 C142 132 75 122 80 82"
+            stroke="#f8f2e2"
+            stroke-width="1.5"
+            fill="none"
+            stroke-linecap="round"
+            opacity="0.35"
+          />
+          <path
+            d="M100 34 C138 34 152 62 138 82 C126 100 96 95 99 76"
+            stroke="#2f8f8a"
+            stroke-width="1.5"
+            fill="none"
+            stroke-linecap="round"
+            opacity="0.5"
+          />
+        </svg>
+
+        <div id="intro">
+          <div class="intro-kicker">Antes de empezar</div>
+
+          <h2 class="intro-title">📖 Resumen general del Libro de Job</h2>
+
+          <div class="imagen-intro">
+            <img
+              src="https://images.unsplash.com/photo-1504052434569-70ad5836ab65"
+              alt="Biblia abierta"
+            />
+          </div>
+
+          <div class="resumen-general">
+            <p>
+              En estos capítulos del libro de Job se presenta a un hombre fiel
+              que enfrenta momentos de sufrimiento y busca comprender los
+              propósitos de Dios. Job reconoce que Dios es grande en sabiduría y
+              poder, y que sus caminos son más altos que el entendimiento
+              humano.
+            </p>
+
+            <p>
+              Aunque sus amigos intentan explicar su dolor y lo juzgan por su
+              situación, Job defiende su integridad y afirma que Dios conoce su
+              corazón. A pesar de las dudas y dificultades, decide mantener su
+              fe y seguir esperando en Dios.
+            </p>
+
+            <p>
+              La historia de Job nos enseña que, aunque no siempre comprendamos
+              las pruebas de la vida, debemos confiar en Dios, porque Él tiene
+              el control y posee la verdadera sabiduría y autoridad.
+            </p>
+
+            <p>
+              <b>Lección aprendida:</b> Así como Job permaneció fiel en medio de
+              las dificultades, nosotros debemos confiar en Dios, prepararnos
+              espiritualmente y mantener nuestra fe firme hasta el final.
+            </p>
+          </div>
+
+          <button id="empezar" onclick="empezar()">
+            Vamos a las preguntas <span>➡️</span>
+          </button>
+        </div>
+
+        <div id="quiz-area">
+          <div class="progress-row">
+            <span class="progreso-label" id="progreso-label"
+              >Pregunta 1 de 8</span
+            >
+            <div class="puntaje-pill">🏆 <span id="puntaje">0</span> pts</div>
+          </div>
+
+          <div class="dots" id="dots"></div>
+
+          <div id="quiz"></div>
+
+          <button id="siguiente" onclick="siguiente()">
+            Siguiente pregunta <span>➡️</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const preguntas = [
+        {
+          pregunta:
+            "Según Job, ¿por qué ningún hombre puede justificarse delante de Dios?",
+          opciones: [
+            "Porque Dios no escucha las oraciones.",
+            "Porque Dios es sabio y todopoderoso, y nadie puede contender con Él.",
+            "Porque todos los hombres son iguales a Dios.",
+            "Porque Dios solo escucha a los ricos.",
+          ],
+          correcta: "B",
+          pista:
+            "Job reconoce que Dios es superior al ser humano en sabiduría y poder.",
+          versiculo: "Job 9:2-4",
+          texto:
+            "¿Y cómo se justificará el hombre con Dios? Si quisiere contender con él, no le podrá responder a una cosa entre mil. Él es sabio de corazón, y poderoso en fuerzas.",
+        },
+        {
+          pregunta: "¿Qué le pidió Job a Dios en medio de su sufrimiento?",
+          opciones: [
+            "Que aumentara sus riquezas.",
+            "Que castigara a sus amigos.",
+            "Que le hiciera entender por qué contendía con él.",
+            "Que le devolviera inmediatamente su salud.",
+          ],
+          correcta: "C",
+          pista: "Job quería comprender la razón de sus pruebas.",
+          versiculo: "Job 10:2",
+          texto:
+            "Diré a Dios: No me condenes; hazme entender por qué contiendes conmigo.",
+        },
+        {
+          pregunta:
+            "¿Qué le aconsejó Zofar a Job para hallar esperanza y seguridad?",
+          opciones: [
+            "Que discutiera con Dios.",
+            "Que abandonara su fe.",
+            "Que dispusiera su corazón, buscara a Dios y se apartara de la iniquidad.",
+            "Que esperara sin hacer cambios.",
+          ],
+          correcta: "C",
+          pista: "Zofar habló sobre buscar a Dios y dejar el pecado.",
+          versiculo: "Job 11:13-15",
+          texto:
+            "Si tú dispusieres tu corazón, y extendieres a él tus manos; si alguna iniquidad hubiere en tu mano, y la echares de ti, entonces levantarás tu rostro limpio de mancha, y serás fuerte, y nada temerás.",
+        },
+        {
+          pregunta: "¿Qué afirma Job acerca de la sabiduría y el poder?",
+          opciones: [
+            "Que pertenecen a los ancianos.",
+            "Que los reyes los reciben por fuerza.",
+            "Que la sabiduría y el poder pertenecen a Dios.",
+            "Que los hombres los consiguen con el tiempo.",
+          ],
+          correcta: "C",
+          pista: "Job reconoce que Dios es la fuente de toda sabiduría.",
+          versiculo: "Job 12:13",
+          texto:
+            "Con Dios está la sabiduría y el poder; suyo es el consejo y la inteligencia.",
+        },
+        {
+          pregunta:
+            "¿Qué actitud expresa Job hacia Dios a pesar de su sufrimiento?",
+          opciones: [
+            "Decidió apartarse de Dios.",
+            "Dejó de confiar.",
+            "Siguió esperando en Dios y defendiendo su causa.",
+            "Pidió ayuda a sus amigos.",
+          ],
+          correcta: "C",
+          pista: "Aunque sufría, Job mantuvo su esperanza.",
+          versiculo: "Job 13:15",
+          texto:
+            "He aquí, aunque él me matare, en él esperaré; no obstante, defenderé delante de él mis caminos.",
+        },
+        {
+          pregunta: "¿Cómo describe Job la vida del ser humano?",
+          opciones: [
+            "Como larga y tranquila.",
+            "Como una vida perfecta.",
+            "Como corta, llena de sufrimientos y pasajera.",
+            "Como una vida sin dificultades.",
+          ],
+          correcta: "C",
+          pista: "Job compara la vida con algo que desaparece rápidamente.",
+          versiculo: "Job 14:1-2",
+          texto:
+            "El hombre nacido de mujer, corto de días, y hastiado de sinsabores; sale como una flor y es cortado, y huye como la sombra y no permanece.",
+        },
+        {
+          pregunta: "Según Elifaz, ¿cuál es el destino del impío?",
+          opciones: [
+            "Vivirá en paz siempre.",
+            "Será recompensado.",
+            "Será atormentado y perecerá por su maldad.",
+            "No tendrá consecuencias.",
+          ],
+          correcta: "C",
+          pista: "Elifaz habló sobre las consecuencias del mal.",
+          versiculo: "Job 15:20",
+          texto:
+            "Todos sus días, el impío es atormentado de dolor, y el número de sus años está escondido para el violento.",
+        },
+        {
+          pregunta: "¿Qué afirmó Job que tenía en los cielos?",
+          opciones: [
+            "Un ejército de ángeles.",
+            "Un trono preparado.",
+            "Un testigo y defensor de su causa.",
+            "Una recompensa.",
+          ],
+          correcta: "C",
+          pista: "Job sabía que alguien conocía su situación desde el cielo.",
+          versiculo: "Job 16:19",
+          texto:
+            "Mas he aquí que en los cielos está mi testigo, y mi testimonio en las alturas.",
+        },
+      ];
+
+      let numero = 0;
+      let puntos = 0;
+
+      const quizEl = document.getElementById("quiz");
+      const puntajeEl = document.getElementById("puntaje");
+      const dotsEl = document.getElementById("dots");
+      const progresoLabel = document.getElementById("progreso-label");
+      const siguienteBtn = document.getElementById("siguiente");
+
+      function empezar() {
+        document.getElementById("intro").style.display = "none";
+        document.getElementById("quiz-area").classList.add("show");
+        cargar();
+      }
+
+      function pintarDots() {
+        dotsEl.innerHTML = preguntas
+          .map((_, i) => {
+            let cls = "dot";
+            if (i < numero) cls += " done";
+            else if (i === numero) cls += " current";
+            return `<div class="${cls}"></div>`;
+          })
+          .join("");
+      }
+
+      function cargar() {
+        siguienteBtn.classList.remove("show");
+        progresoLabel.textContent = `Pregunta ${numero + 1} de ${preguntas.length}`;
+        pintarDots();
+
+        let p = preguntas[numero];
+
+        quizEl.innerHTML = `
+          <div class="question">${p.pregunta}</div>
+
+          <button class="pista-btn" onclick="mostrarPista()">💡 Ver pista</button>
+          <div id="pista"></div>
+
+          ${p.opciones
+            .map((o, i) => {
+              let letra = ["A", "B", "C", "D"][i];
+              return `<button class="option" onclick="responder('${letra}', this)">
+                <span class="letra">${letra}</span><span>${o}</span>
+              </button>`;
+            })
+            .join("")}
+
+          <div id="resultado"></div>
+        `;
+      }
+
+      function mostrarPista() {
+        let p = preguntas[numero];
+        document.getElementById("pista").innerHTML =
+          `<div class="pista">💡 ${p.pista}</div>`;
+      }
+
+      function responder(r, b) {
+        let p = preguntas[numero];
+        const opciones = document.querySelectorAll(".option");
+        opciones.forEach((x) => (x.disabled = true));
+
+        const acierto = r === p.correcta;
+
+        if (acierto) {
+          b.classList.add("correct");
+          puntos++;
+          puntajeEl.textContent = puntos;
+        } else {
+          b.classList.add("incorrect");
+          opciones.forEach((x) => {
+            if (x.querySelector(".letra").textContent === p.correcta) {
+              x.classList.add("reveal");
+            }
+          });
+        }
+
+        document.getElementById("resultado").innerHTML = `
+          <div class="mensaje ${acierto ? "exito" : "error"}">
+            ${acierto ? "🎉 ¡Correcto! Sumas un punto" : "❌ No es esa, pero sigue estudiando"}
+          </div>
+          <div class="versiculo">
+            <b>${p.versiculo}</b>
+            <p>"${p.texto}"</p>
+          </div>
+        `;
+
+        siguienteBtn.classList.add("show");
+        siguienteBtn.innerHTML =
+          numero < preguntas.length - 1
+            ? "Siguiente pregunta <span>➡️</span>"
+            : "Ver resultado final <span>🏁</span>";
+      }
+
+      function siguiente() {
+        numero++;
+        if (numero < preguntas.length) {
+          cargar();
+        } else {
+          mostrarFinal();
+        }
+      }
+
+      function mostrarFinal() {
+        siguienteBtn.classList.remove("show");
+        dotsEl.classList.add("done-all");
+        Array.from(dotsEl.children).forEach((d) => d.classList.add("done"));
+        progresoLabel.textContent = `Examen completo`;
+
+        const total = preguntas.length;
+        let emoji, veredicto;
+        if (puntos === total) {
+          emoji = "🌟";
+          veredicto = "Conoces bien el corazón de Job. ¡Excelente!";
+        } else if (puntos >= total * 0.6) {
+          emoji = "📖";
+          veredicto =
+            "Buen dominio del texto. Repasa lo que falta y lo tendrás todo.";
+        } else {
+          emoji = "🕯️";
+          veredicto =
+            "Un buen comienzo. Vuelve a leer los capítulos y vuelve a intentarlo.";
+        }
+
+        quizEl.innerHTML = `
+          <div class="final">
+            <span class="emoji">${emoji}</span>
+            <h2>Examen terminado</h2>
+            <div class="score-big">${puntos}/${total}</div>
+            <p class="veredicto">${veredicto}</p>
+            <button class="reiniciar" onclick="reiniciar()">Comenzar de nuevo</button>
+          </div>
+        `;
+      }
+
+      function reiniciar() {
+        numero = 0;
+        puntos = 0;
+        puntajeEl.textContent = "0";
+        cargar();
+      }
+    </script>
+  </body>
+</html>
